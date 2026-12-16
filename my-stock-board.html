@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My stock board</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f8,#121417);--ink:light-dark(#14171a,#e8ebee);--line:light-dark(#d5dbe0,#2a2f35)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Inter",system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 18px;max-width:1400px;margin:auto}
+h1{font-size:22px;margin:0}
+.ctl{display:flex;gap:6px;flex-wrap:wrap}
+button{font:inherit;padding:6px 12px;border:1px solid var(--line);background:transparent;color:inherit;border-radius:6px;cursor:pointer}
+button.on{background:var(--ink);color:var(--bg)}
+h2{font-size:15px;margin:18px 0 8px;opacity:.75}
+main{max-width:1400px;margin:auto;padding:0 18px 30px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.cell{border:1px solid var(--line);border-radius:8px;overflow:hidden;height:170px;background:light-dark(#fff,#1a1d21)}
+.note{font-size:13px;opacity:.6;margin-top:20px}
+</style>
+</head>
+<body>
+<header>
+  <h1>My stock board</h1>
+  <div class="ctl" id="ranges"></div>
+</header>
+<main id="main"></main>
+<p class="note" style="max-width:1400px;margin:10px auto;padding:0 18px">
+  시세는 TradingView 제공이며 지연될 수 있어요. 종목을 바꾸려면 이 파일을 메모장으로 열어 아래 BOARD 목록을 고치면 됩니다.
+  국내 종목이 빈칸으로 나오면 TradingView가 외부 위젯에서 해당 종목을 제공하지 않는 경우예요.
+</p>
+<script>
+{
+// ===== 여기만 고치면 됩니다 =====
+const BOARD = [
+  {group: "지수", items: [
+    ["KRX:KOSPI","코스피"], ["KRX:KOSDAQ","코스닥"], ["SP:SPX","S&P 500"], ["NASDAQ:NDX","나스닥 100"]
+  ]},
+  {group: "국내 보유", items: [
+    ["KRX:005930","삼성전자"], ["KRX:000660","SK하이닉스"], ["KRX:012330","현대모비스"],
+    ["KRX:175330","JB금융지주"], ["KRX:010130","고려아연"], ["KRX:005490","POSCO홀딩스"],
+    ["KRX:329180","HD현대중공업"], ["KRX:079550","LIG넥스원"], ["KRX:047810","한국항공우주"],
+    ["KRX:035420","NAVER"], ["KRX:000100","유한양행"], ["KRX:196170","알테오젠"],
+    ["KRX:328130","루닛"], ["KRX:028300","HLB"], ["KRX:462870","시프트업"]
+  ]},
+  {group: "미국 보유·관심", items: [
+    ["AMEX:UPRO","UPRO"], ["NYSE:BABA","Alibaba"], ["NASDAQ:BIDU","Baidu"],
+    ["NYSE:LLY","Eli Lilly"], ["NYSE:DE","Deere"], ["NASDAQ:CRWD","CrowdStrike"]
+  ]}
+];
+// ===============================
+
+const RANGES = [["1D","당일"],["5D","5일"],["1M","1개월"],["12M","1년"]];
+let range = "1D";
+try { range = localStorage.getItem("sb-range") || "1D"; } catch(e) {}
+const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+
+function widget(sym, name) {
+  const box = document.createElement("div");
+  box.className = "cell tradingview-widget-container";
+  const inner = document.createElement("div");
+  inner.className = "tradingview-widget-container__widget";
+  box.appendChild(inner);
+  const s = document.createElement("script");
+  s.src = "https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js";
+  s.async = true;
+  s.text = JSON.stringify({
+    symbol: sym, width: "100%", height: "100%", locale: "kr",
+    dateRange: range, colorTheme: dark ? "dark" : "light",
+    isTransparent: true, autosize: true, largeChartUrl: "", chartOnly: false, noTimeScale: false
+  });
+  box.appendChild(s);
+  box.title = name;
+  return box;
+}
+
+function render() {
+  const main = document.getElementById("main");
+  main.innerHTML = "";
+  for (const g of BOARD) {
+    const h = document.createElement("h2");
+    h.textContent = g.group;
+    const grid = document.createElement("div");
+    grid.className = "grid";
+    for (const [sym, name] of g.items) grid.appendChild(widget(sym, name));
+    main.append(h, grid);
+  }
+  document.getElementById("ranges").innerHTML = RANGES.map(([k,l]) =>
+    `<button data-r="${k}" class="${k===range?'on':''}">${l}</button>`).join("");
+}
+
+document.getElementById("ranges").addEventListener("click", e => {
+  const r = e.target.dataset && e.target.dataset.r;
+  if (!r) return;
+  range = r;
+  try { localStorage.setItem("sb-range", r); } catch(e) {}
+  render();
+});
+
+render();
+}
+</script>
+</body>
