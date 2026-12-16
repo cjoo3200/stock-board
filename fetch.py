@@ -15,8 +15,8 @@ BOARD = [
     ("035420.KS","NAVER"),("462870.KS","시프트업")]),
     ("010950.KS","S-Oil")]),("003920.KS","남양유업")]),
   ("미국 보유·관심", [
-    ("UPRO","UPRO"),("BABA","Alibaba"),("BIDU","Baidu"),
-    ("LLY","Eli Lilly"),("DE","Deere"),("CRWD","CrowdStrike")]),
+    ("CPNG","Coupang"),("GOOGL","알파벳A"),("UPRO","UPRO"),("BABA","Alibaba"),("IAUM","금"),
+    ("SNOW","스노우플레이크"),("CRWD","CrowdStrike")]),("SPCX","스페이스X"),
 ]
 
 out = {"updated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"), "groups": []}
