@@ -36,9 +36,15 @@ for gname, items in BOARD:
                 today = close[close.index.date == last_day]
                 prev = close[close.index.date < last_day]
                 rec["day"] = str(last_day)
-                rec["pts"] = [round(float(v), 4) for v in today.values]
-                rec["last"] = rec["pts"][-1] if rec["pts"] else None
-                rec["prev"] = round(float(prev.iloc[-1]), 4) if len(prev) else (rec["pts"][0] if rec["pts"] else None)
+                # 장 시작 후 경과 분(x축 고정용): 한국 09:00, 미국 09:30 개장, 둘 다 390분
+                kr = sym.endswith((".KS", ".KQ")) or sym in ("^KS11", "^KQ11")
+                tz, open_min = ("Asia/Seoul", 540) if kr else ("America/New_York", 570)
+                idx = today.index.tz_convert(tz) if today.index.tz is not None else today.index
+                rec["len"] = 390
+                rec["pts"] = [[int(t.hour * 60 + t.minute - open_min), round(float(v), 4)]
+                              for t, v in zip(idx, today.values)]
+                rec["last"] = rec["pts"][-1][1] if rec["pts"] else None
+                rec["prev"] = round(float(prev.iloc[-1]), 4) if len(prev) else (rec["pts"][0][1] if rec["pts"] else None)
         except Exception as e:
             rec["error"] = str(e)[:200]
         g["items"].append(rec)
