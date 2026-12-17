@@ -1,9 +1,6 @@
 name: update-prices
 on:
   workflow_dispatch:
-  schedule:
-    # 한국장(09:00-15:30 KST = 00-06 UTC)과 미국장(14-21 UTC), 평일 10분마다
-    - cron: "3,13,23,33,43,53 0-7,14-21 * * 1-5"
 permissions:
   contents: write
 jobs:
