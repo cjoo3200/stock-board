@@ -50,6 +50,25 @@ for gname, items in BOARD:
         g["items"].append(rec)
     out["groups"].append(g)
 
+# 환율 (텍스트 표시용): 일봉 마지막 값과 전일 값
+FX = [("KRW=X","원/달러",1),("EURKRW=X","원/유로",1),("JPYKRW=X","원/100엔",100),("CADKRW=X","원/캐나다달러",1)]
+out["fx"] = []
+for sym, name, mult in FX:
+    rec = {"name": name, "last": None, "prev": None}
+    try:
+        df = yf.download(sym, period="5d", interval="1d", progress=False, auto_adjust=False)
+        c = df["Close"]
+        if hasattr(c, "columns"):
+            c = c.iloc[:, 0]
+        c = c.dropna()
+        if len(c):
+            rec["last"] = round(float(c.iloc[-1]) * mult, 2)
+        if len(c) > 1:
+            rec["prev"] = round(float(c.iloc[-2]) * mult, 2)
+    except Exception as e:
+        rec["error"] = str(e)[:200]
+    out["fx"].append(rec)
+
 with open("data.json", "w", encoding="utf-8") as f:
     json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
 print("ok")
